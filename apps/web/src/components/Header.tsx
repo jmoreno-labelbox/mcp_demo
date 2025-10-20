@@ -120,42 +120,23 @@ export function Header() {
         <div className="flex items-center gap-2">
           {/* Session Controls */}
           {!session ? (
-            <>
-              <button
-                onClick={() => handleStart('mock')}
-                disabled={isStarting}
-                className={cn(
-                  'px-4 py-2 rounded-lg text-sm font-medium transition-colors',
-                  'bg-primary text-primary-foreground hover:bg-primary/90',
-                  'disabled:opacity-50 disabled:cursor-not-allowed',
-                  'flex items-center gap-2'
-                )}
-              >
-                {isStarting ? (
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                ) : (
-                  <Play className="w-4 h-4" />
-                )}
-                Start Mock
-              </button>
-              <button
-                onClick={() => handleStart('live')}
-                disabled={isStarting}
-                className={cn(
-                  'px-4 py-2 rounded-lg text-sm font-medium transition-colors',
-                  'bg-secondary text-secondary-foreground hover:bg-secondary/90',
-                  'disabled:opacity-50 disabled:cursor-not-allowed',
-                  'flex items-center gap-2'
-                )}
-              >
-                {isStarting ? (
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                ) : (
-                  <Play className="w-4 h-4" />
-                )}
-                Connect Live
-              </button>
-            </>
+            <button
+              onClick={() => handleStart('mock')}
+              disabled={isStarting}
+              className={cn(
+                'px-4 py-2 rounded-lg text-sm font-medium transition-colors',
+                'bg-primary text-primary-foreground hover:bg-primary/90',
+                'disabled:opacity-50 disabled:cursor-not-allowed',
+                'flex items-center gap-2'
+              )}
+            >
+              {isStarting ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <Play className="w-4 h-4" />
+              )}
+              Start Session
+            </button>
           ) : (
             <>
               {session.metadata?.mode === 'mock' && (
