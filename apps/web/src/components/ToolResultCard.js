@@ -1,0 +1,12 @@
+import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
+import { useState } from 'react';
+import { formatTimestamp, formatDuration, cn } from '../lib/utils';
+import { Package, ChevronDown, ChevronRight } from 'lucide-react';
+export function ToolResultCard({ event, onClick }) {
+    const result = event.payload;
+    const [isExpanded, setIsExpanded] = useState(false);
+    return (_jsx("div", { onClick: onClick, className: "cursor-pointer transition-all hover:scale-[1.01]", children: _jsx("div", { className: cn('bg-card border rounded-xl p-4 shadow-sm', result.error ? 'border-red-500/50' : 'border-green-500/50'), children: _jsxs("div", { className: "flex items-start justify-between gap-3", children: [_jsxs("div", { className: "flex items-start gap-3 flex-1", children: [_jsx("div", { className: cn('p-2 rounded-lg', result.error ? 'bg-red-500/10' : 'bg-green-500/10'), children: _jsx(Package, { className: cn('w-4 h-4', result.error ? 'text-red-500' : 'text-green-500') }) }), _jsxs("div", { className: "flex-1 min-w-0", children: [_jsxs("div", { className: "flex items-center gap-2 mb-1", children: [_jsx("span", { className: "font-medium text-sm", children: result.toolName }), result.executionTime && (_jsxs("span", { className: "text-xs text-muted-foreground", children: ["(", formatDuration(result.executionTime), ")"] }))] }), result.error ? (_jsx("div", { className: "text-xs text-red-500 bg-red-500/10 rounded px-2 py-1", children: result.error })) : (_jsxs("div", { children: [_jsxs("button", { onClick: (e) => {
+                                                    e.stopPropagation();
+                                                    setIsExpanded(!isExpanded);
+                                                }, className: "flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors mb-1", children: [isExpanded ? (_jsx(ChevronDown, { className: "w-3 h-3" })) : (_jsx(ChevronRight, { className: "w-3 h-3" })), _jsx("span", { children: "Output" })] }), isExpanded && (_jsx("div", { className: "text-xs font-mono bg-muted/50 rounded px-2 py-1 overflow-x-auto max-h-60 overflow-y-auto", children: _jsx("pre", { className: "whitespace-pre-wrap break-all", children: JSON.stringify(result.output, null, 2) }) }))] }))] })] }), _jsx("span", { className: "text-xs text-muted-foreground whitespace-nowrap", children: formatTimestamp(event.ts) })] }) }) }));
+}

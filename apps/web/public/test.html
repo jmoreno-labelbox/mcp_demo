@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>WebSocket Test</title>
+</head>
+<body>
+    <h1>MCP WebSocket Test</h1>
+    <div id="status">Testing...</div>
+    <div id="log"></div>
+    
+    <script>
+        const log = document.getElementById('log');
+        const status = document.getElementById('status');
+        
+        function addLog(message) {
+            console.log(message);
+            log.innerHTML += `<div>${message}</div>`;
+        }
+        
+        const wsUrl = `ws://${window.location.host}/stream`;
+        addLog('🔌 Connecting to ' + wsUrl);
+        
+        const ws = new WebSocket(wsUrl);
+        
+        ws.onopen = () => {
+            status.textContent = '✅ Connected!';
+            status.style.color = 'green';
+            addLog('✅ WebSocket connected!');
+            
+            // Create a test session via API
+            fetch('/api/session/start', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({mode: 'mock'})
+            })
+            .then(r => r.json())
+            .then(data => {
+                const sessionId = data.sessionId;
+                addLog(`📋 Session created: ${sessionId}`);
+                
+                // Subscribe
+                ws.send(JSON.stringify({
+                    type: 'control',
+                    data: { action: 'subscribe', sessionId }
+                }));
+                addLog('📡 Subscribed to session');
+                
+                // Start playback
+                fetch(`/api/session/${sessionId}/control`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({action: 'play'})
+                })
+                .then(() => addLog('▶️  Playback started!'));
+            });
+        };
+        
+        ws.onmessage = (event) => {
+            const data = JSON.parse(event.data);
+            addLog(`📨 ${data.type}: ${JSON.stringify(data.data).slice(0, 100)}`);
+        };
+        
+        ws.onerror = (error) => {
+            status.textContent = '❌ Error';
+            status.style.color = 'red';
+            addLog(`❌ Error: ${error}`);
+        };
+        
+        ws.onclose = () => {
+            status.textContent = '🔌 Disconnected';
+            addLog('🔌 WebSocket closed');
+        };
+    </script>
+</body>
+</html>
+

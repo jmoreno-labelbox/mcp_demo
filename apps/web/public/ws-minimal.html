@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Minimal WS Test</title>
+    <style>
+        body { font-family: monospace; padding: 20px; background: #1a1a1a; color: #fff; }
+        .log { margin: 5px 0; padding: 5px; background: #2a2a2a; border-radius: 3px; }
+        .success { color: #4ade80; }
+        .error { color: #f87171; }
+        .info { color: #60a5fa; }
+    </style>
+</head>
+<body>
+    <h1>🔌 Minimal WebSocket Test</h1>
+    <div id="output"></div>
+    
+    <script>
+        const output = document.getElementById('output');
+        
+        function log(msg, type = 'info') {
+            const div = document.createElement('div');
+            div.className = `log ${type}`;
+            div.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
+            output.appendChild(div);
+            console.log(msg);
+        }
+        
+        log('Starting WebSocket connection test...', 'info');
+        
+        // Use proxied WebSocket through Vite dev server
+        const wsUrl = `ws://${window.location.host}/stream`;
+        log('Target: ' + wsUrl, 'info');
+        
+        try {
+            const ws = new WebSocket(wsUrl);
+            log('WebSocket object created', 'info');
+            
+            ws.onopen = function(event) {
+                log('✅ CONNECTED!', 'success');
+                log('readyState: ' + ws.readyState, 'success');
+            };
+            
+            ws.onmessage = function(event) {
+                log('📨 Message: ' + event.data, 'success');
+            };
+            
+            ws.onerror = function(error) {
+                log('❌ ERROR occurred', 'error');
+                log('Error object: ' + JSON.stringify(error), 'error');
+            };
+            
+            ws.onclose = function(event) {
+                log('🔌 Connection closed', 'error');
+                log('Code: ' + event.code + ', Reason: ' + event.reason, 'error');
+                log('Clean close: ' + event.wasClean, 'error');
+            };
+            
+            // Log readyState every second for 5 seconds
+            let count = 0;
+            const interval = setInterval(() => {
+                log(`ReadyState check ${++count}: ${ws.readyState} (0=CONNECTING, 1=OPEN, 2=CLOSING, 3=CLOSED)`, 'info');
+                if (count >= 5 || ws.readyState === 1) {
+                    clearInterval(interval);
+                }
+            }, 1000);
+            
+        } catch (e) {
+            log('❌ EXCEPTION: ' + e.message, 'error');
+        }
+    </script>
+</body>
+</html>
+
